@@ -31,7 +31,10 @@ function initCursor() {
     if (window.matchMedia('(pointer: coarse)').matches) return;
     const ring = document.getElementById('cursor-ring');
     const dot = document.getElementById('cursor-dot');
-    let mx = 0, my = 0, rx = 0, ry = 0;
+    let mx = 0,
+        my = 0,
+        rx = 0,
+        ry = 0;
     document.addEventListener('mousemove', (e) => {
         mx = e.clientX;
         my = e.clientY;
@@ -106,7 +109,10 @@ function initThreeJS() {
     scene.add(lines);
 
     camera.position.z = 6;
-    let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+    let mouseX = 0,
+        mouseY = 0,
+        targetX = 0,
+        targetY = 0;
     document.addEventListener('mousemove', (e) => {
         mouseX = (e.clientX / window.innerWidth) * 2 - 1;
         mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -117,6 +123,7 @@ function initThreeJS() {
     }, { passive: true });
 
     let time = 0;
+
     function animate() {
         requestAnimationFrame(animate);
         time += 0.005;
@@ -135,11 +142,15 @@ function initThreeJS() {
         let lineIdx = 0;
         const maxDist = 1.5;
         for (let i = 0; i < particlesCount; i++) {
-            const ix = i * 3, iy = i * 3 + 1, iz = i * 3 + 2;
+            const ix = i * 3,
+                iy = i * 3 + 1,
+                iz = i * 3 + 2;
             positions[ix] += Math.sin(time + i) * 0.002;
             positions[iy] += Math.cos(time + i * 0.5) * 0.002;
             for (let j = i + 1; j < particlesCount; j++) {
-                const jx = j * 3, jy = j * 3 + 1, jz = j * 3 + 2;
+                const jx = j * 3,
+                    jy = j * 3 + 1,
+                    jz = j * 3 + 2;
                 const dx = positions[ix] - positions[jx];
                 const dy = positions[iy] - positions[jy];
                 const dz = positions[iz] - positions[jz];
@@ -219,7 +230,8 @@ function initDevConsole() {
     const output = document.getElementById('console-output');
     const input = document.getElementById('console-input');
     const closeBtn = document.getElementById('close-console');
-    let history = [], histIdx = -1;
+    let history = [],
+        histIdx = -1;
 
     const commands = {
         help: () => `Commandes disponibles :<br>  about — Présentation<br>  skills — Compétences<br>  experiences — Expériences en entreprise<br>  certifications — Certifications obtenues<br>  projects — Projets<br>  contact — Coordonnées<br>  restaurant — Étude de cas restaurant<br>  cv — Télécharger CV<br>  clear — Effacer`,
@@ -418,16 +430,58 @@ function initCardTracking() {
     });
 }
 
+
 function initContactForm() {
     const form = document.getElementById('contact-form');
     const status = document.getElementById('form-status');
-    form.addEventListener('submit', (e) => {
+
+    if (!form || !status) return;
+
+    form.addEventListener('submit', async(e) => {
         e.preventDefault();
-        status.textContent = 'Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.';
-        status.className = 'text-center text-sm text-dd-success mt-4';
-        status.classList.remove('hidden');
-        form.reset();
-        setTimeout(() => status.classList.add('hidden'), 5000);
+
+        const button = form.querySelector('button[type="submit"]');
+        const originalHTML = button.innerHTML;
+
+        button.disabled = true;
+        button.textContent = 'Envoi en cours...';
+
+        try {
+            const formData = new FormData(form);
+
+            const response = await fetch('/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: new URLSearchParams(formData).toString()
+            });
+
+            if (!response.ok) {
+                throw new Error('Erreur lors de l’envoi');
+            }
+
+            status.textContent =
+                'Message envoyé avec succès ! Je vous répondrai rapidement.';
+
+            status.className =
+                'text-center text-sm text-dd-success mt-4';
+
+            form.reset();
+
+        } catch (error) {
+            status.textContent =
+                'Échec de l’envoi. Veuillez réessayer ou me contacter directement par email.';
+
+            status.className =
+                'text-center text-sm text-dd-error mt-4';
+
+        } finally {
+            button.disabled = false;
+            button.innerHTML = originalHTML;
+
+            if (window.lucide) lucide.createIcons();
+        }
     });
 }
 

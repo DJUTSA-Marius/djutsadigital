@@ -737,16 +737,54 @@
                     </div>
                 </div>
                 <div class="reveal">
-                    <form id="contact-form" class="glass rounded-3xl p-8 lg:p-10 space-y-6">
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <div><label class="block text-sm font-medium mb-2">Nom</label><input type="text" class="dd-input" placeholder="Votre nom" required></div>
-                            <div><label class="block text-sm font-medium mb-2">Email</label><input type="email" class="dd-input" placeholder="votre@email.com" required></div>
+                    <form id="contact-form" name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" class="glass rounded-3xl p-8 lg:p-10 space-y-6">
+                        <!-- Identification du formulaire pour Netlify -->
+                        <input type="hidden" name="form-name" value="contact">
+
+                        <!-- Protection anti-spam -->
+                        <div class="hidden">
+                            <label>
+                                Ne remplissez pas ce champ :
+                                <input name="bot-field" tabindex="-1" autocomplete="off">
+                            </label>
                         </div>
-                        <div><label class="block text-sm font-medium mb-2">Sujet</label><input type="text" class="dd-input" placeholder="Sujet de votre message" required></div>
-                        <div><label class="block text-sm font-medium mb-2">Message</label><textarea class="dd-input min-h-[140px] resize-none" placeholder="Décrivez votre projet..." required></textarea></div>
-                        <button type="submit" class="dd-btn dd-btn-primary w-full justify-center"><i data-lucide="send" class="w-4 h-4"></i>Envoyer le message</button>
-                        <p id="form-status" class="text-center text-sm hidden"></p>
-                    </form>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="contact-name" class="block text-sm font-medium mb-2">
+                                    Nom
+                                </label>
+                                <input id="contact-name" name="name" type="text" class="dd-input" placeholder="Votre nom" autocomplete="name" required>
+                            </div>
+
+                            <div>
+                                <label for="contact-email" class="block text-sm font-medium mb-2">
+                                    Email
+                                </label>
+                                <input id="contact-email" name="email" type="email" class="dd-input" placeholder="votre@email.com" autocomplete="email" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="contact-subject" class="block text-sm font-medium mb-2">
+                                Sujet
+                            </label>
+                            <input id="contact-subject" name="subject" type="text" class="dd-input" placeholder="Sujet de votre message" required>
+                        </div>
+
+                        <div>
+                            <label for="contact-message" class="block text-sm font-medium mb-2">
+                                Message
+                            </label>
+                            <textarea id="contact-message" name="message" class="dd-input min-h-[140px] resize-none" placeholder="Décrivez votre projet..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="dd-btn dd-btn-primary w-full justify-center">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                                Envoyer le message
+                        </button>
+
+                        <p id="form-status" class="text-center text-sm hidden" role="status" aria-live="polite"></p>
                 </div>
             </div>
         </div>
